@@ -1,9 +1,8 @@
 import { useGameStore } from "../../store/GameStore";
 import { useLanguageStore } from "../../store/LanguageStore";
-import { setDicesToPoints } from "../../game/calculatePoints";
+import { scoreCategory } from "../../api/gameAPI";
 import { useDiceStore } from "../../store/Dicestore";
 import { sendToast } from "../../utils/utils";
-import { checkIfFinished } from "../../game/game";
 import { useNavigate } from "react-router-dom";
 import Tooltip from "../Tooltip";
 import Dice from "../dicemachine/Dice";
@@ -20,7 +19,7 @@ interface playerScoreBoardProps {
 
 export default function PlayerScoreBoard(props: playerScoreBoardProps) {
   const { lang } = useLanguageStore();
-  const { dice1, dice2, dice3, dice4, dice5, unkeepAllDices } = useDiceStore();
+  const { unkeepAllDices } = useDiceStore();
   const {
     numberOfPlayers,
     numberOfRound,
@@ -35,11 +34,13 @@ export default function PlayerScoreBoard(props: playerScoreBoardProps) {
     setEndScores,
     isHelpModeOn,
     setHelpMode,
+    gameSessionId,
+    gameToken,
   } = useGameStore();
 
   const navigate = useNavigate();
 
-  const onClickHandler = (choice: number) => {
+  const onClickHandler = async (choice: number) => {
     if (numberOfRound === 0) {
       sendToast(lang.niceTry, 2000);
       return;
@@ -56,43 +57,38 @@ export default function PlayerScoreBoard(props: playerScoreBoardProps) {
       return;
     }
 
-    setDicesToPoints(
-      choice,
-      [dice1, dice2, dice3, dice4, dice5],
-      props.currentBoard,
-      props.setCurrentBoard,
-    );
-    changePlayer();
-  };
-
-  const changePlayer = () => {
-    if (
-      !checkIfFinished(
-        scoreBoardPlayer1,
-        scoreBoardPlayer2,
-        scoreBoardPlayer3,
-        scoreBoardPlayer4,
-        numberOfPlayers,
-        playernames,
-
-        setEndScores,
-      )
-    ) {
-      if (playerOnTurn < numberOfPlayers) {
-        setPlayerOnTurn(playerOnTurn + 1);
-      } else {
-        setPlayerOnTurn(1);
-      }
-      if (numberOfPlayers > 1) {
-        sendToast(lang.nextPlayer, 800);
-      } else {
-        sendToast(lang.nextRound, 800);
-      }
-      setNumberOfRound(0);
-      unkeepAllDices();
-    } else {
-      navigate("/end");
+    // ANTI-CHEAT: the SERVER validates the move, computes the points from
+    // its own dice and returns the new board and the next player.
+    const result = await scoreCategory(gameSessionId, gameToken, choice);
+    if (!result) {
+      sendToast(lang.serverProblem, 3000);
+      return;
     }
+
+    // overwrite the local board with the authoritative server state
+    const newBoard = new Map<string, number>();
+    for (const [key, value] of result.board) {
+      newBoard.set(key, value);
+    }
+    props.setCurrentBoard(newBoard);
+
+    if (result.finished) {
+      if (result.endScores) {
+        setEndScores(new Map<string, number>(result.endScores));
+      }
+      navigate("/end");
+      return;
+    }
+
+    // the server already advanced the turn - use its value
+    setPlayerOnTurn(result.playerOnTurn);
+    if (numberOfPlayers > 1) {
+      sendToast(lang.nextPlayer, 800);
+    } else {
+      sendToast(lang.nextRound, 800);
+    }
+    setNumberOfRound(0);
+    unkeepAllDices();
   };
 
   const checkPossibleChoices = (scoreKey: string) => {

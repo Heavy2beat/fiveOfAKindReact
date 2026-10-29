@@ -81,5 +81,6 @@ export const eng: Language = {
   championsWearGold: "Only GOLD for champions!",
   clickHere: "Click here for ",
   forReset: " times to end game and go back to main menu",
-  pointsToBeat: "Points to beat"
+  pointsToBeat: "Points to beat",
+  serverProblem: "Server problem! The game could not continue. Please try again!"
 };

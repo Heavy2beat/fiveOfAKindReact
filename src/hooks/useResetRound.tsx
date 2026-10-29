@@ -1,3 +1,4 @@
+import { resetGame } from "../api/gameAPI";
 import { useDiceStore } from "../store/Dicestore";
 import { useGameStore } from "../store/GameStore";
 
@@ -9,6 +10,8 @@ export const useResetRound = () => {
     setScoreBoardPlayer4,
     setNumberOfRound,
     setPlayerOnTurn,
+    gameSessionId,
+    gameToken,
   } = useGameStore();
   const {
     dice1keep,
@@ -45,6 +48,8 @@ export const useResetRound = () => {
     if (dice5keep) {
       toggleDice5Keep();
     }
+    // ANTI-CHEAT: also clear the server-side session state
+    resetGame(gameSessionId, gameToken);
   };
 
   return resetRound;

@@ -1,4 +1,5 @@
-import { getRandomNumber } from "../../utils/utils";
+import { sendToast } from "../../utils/utils";
+import { rollDice } from "../../api/gameAPI";
 import { Language } from "../../lang/lang";
 import { useDiceStore } from "../../store/Dicestore";
 import { useLanguageStore } from "../../store/LanguageStore";
@@ -31,35 +32,39 @@ export default function DiceMachine() {
     setDice5,
   } = useDiceStore();
 
-  const { playerOnTurn, numberOfRound, setNumberOfRound } = useGameStore();
+  const {
+    playerOnTurn,
+    numberOfRound,
+    setNumberOfRound,
+    gameSessionId,
+    gameToken,
+  } = useGameStore();
   const [roll, setRoll] = useState(false);
 
   const rollDices = async () => {
     if (numberOfRound === 3) return;
     setRoll(true);
 
-    const updateDice = async (
-      diceKeep: boolean,
-      setDice: (toSet: number) => void,
-    ) => {
-      if (!diceKeep) {
-        try {
-          const newValue: number = await getRandomNumber();
-          if (newValue < 1 || newValue > 6) {
-            throw new Error("Invalid dice value");
-          }
-          setDice(newValue);
-        } catch (error) {
-          console.error("Error:", error);
-        }
-      }
-    };
+    // ANTI-CHEAT: the dice values come from the SERVER. The browser only
+    // decides WHICH dice to keep - it can no longer decide the values.
+    const result = await rollDice(gameSessionId, gameToken, [
+      dice1keep,
+      dice2keep,
+      dice3keep,
+      dice4keep,
+      dice5keep,
+    ]);
+    if (!result) {
+      sendToast(lang.serverProblem, 3000);
+      setRoll(false);
+      return;
+    }
 
-    await updateDice(dice1keep, setDice1);
-    await updateDice(dice2keep, setDice2);
-    await updateDice(dice3keep, setDice3);
-    await updateDice(dice4keep, setDice4);
-    await updateDice(dice5keep, setDice5);
+    setDice1(result.dice[0]);
+    setDice2(result.dice[1]);
+    setDice3(result.dice[2]);
+    setDice4(result.dice[3]);
+    setDice5(result.dice[4]);
 
     if (numberOfRound <= 2) {
       setNumberOfRound(numberOfRound + 1);

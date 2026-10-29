@@ -82,5 +82,6 @@ export const ger: Language = {
   clickHere: "Drücke hier noch ",
   forReset: " mal, um die Runde zu beenden und ins Hauptmenü zurückzukehren.",
 
-  pointsToBeat: "Punkte zu schlagen"
+  pointsToBeat: "Punkte zu schlagen",
+  serverProblem: "Server-Problem! Das Spiel kann nicht fortgesetzt werden. Bitte versuchen Sie es später erneut!"
 };

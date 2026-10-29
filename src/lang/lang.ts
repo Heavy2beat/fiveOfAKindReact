@@ -81,4 +81,5 @@ export type Language = {
   championsWearGold: string;
   clickHere: string;
   forReset: string;
+  serverProblem: string;
 };

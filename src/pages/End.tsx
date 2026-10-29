@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useGameStore } from "../store/GameStore";
 import { useLanguageStore } from "../store/LanguageStore";
 import { gameIsFinished } from "../game/game";
+import { submitGame, resetGame } from "../api/gameAPI";
 import { useState } from "react";
 import { Score } from "../api/highscoreAPI";
 import { sendToast } from "../utils/utils";
@@ -19,6 +20,8 @@ export default function End() {
     setScoreBoardPlayer3,
     setScoreBoardPlayer4,
     endScores,
+    gameSessionId,
+    gameToken,
   } = useGameStore();
 
   const {
@@ -41,12 +44,21 @@ export default function End() {
 
   const [isSend, setIsSend] = useState(false);
 
-  const saveHighScore = (player: string, score: number) => {
+  const saveHighScore = async (player: string, score: number) => {
     if (!isSend) {
+      // ANTI-CHEAT: the server verifies that the game was REALLY played
+      // and recomputes the totals from its own boards. A spoofed client
+      // score is ignored.
+      const result = await submitGame(gameSessionId, gameToken, player, score);
+      if (!result) {
+        sendToast(lang.serverProblem, 3000);
+        return;
+      }
       const tempScore: Score = {
-        name: player,
-        points: score,
+        name: result.saved.name,
+        points: result.saved.points,
         isSend: false,
+        date: new Date(result.saved.date),
       };
 
       // Hinzufügen zur lokalen Liste
@@ -134,6 +146,8 @@ export default function End() {
     if (dice5keep) {
       toggleDice5Keep();
     }
+    // ANTI-CHEAT: also clear the server-side session state
+    resetGame(gameSessionId, gameToken);
   };
 
   return (

@@ -6,6 +6,7 @@ import { sendToast } from "../utils/utils";
 import { useNavigate } from "react-router-dom";
 
 import { getWeeklyWinners } from "../api/highscoreAPI";
+import { startGame } from "../api/gameAPI";
 import { useQuery } from "react-query";
 import { goldenDice, useDiceColorStore } from "../store/DiceColorStore";
 import Footer from "../components/Footer";
@@ -15,8 +16,14 @@ export default function Start() {
   const { lang } = useLanguageStore();
   const { currentTokenList, setCurrentTokenList } = useGameStore();
   const { setDiceLink, setIsChampion } = useDiceColorStore();
-  const { setNumberOfPlayers, numberOfPlayers, playernames, setplayerNames } =
-    useGameStore();
+  const {
+    setNumberOfPlayers,
+    numberOfPlayers,
+    playernames,
+    setplayerNames,
+    setGameSessionId,
+    setGameToken,
+  } = useGameStore();
   const navigate = useNavigate();
   const [isNumberOfPlayerChosen, setIsNumberOfPlayerChosen] = useState(false);
 
@@ -65,7 +72,7 @@ export default function Start() {
     setplayerNames([lang.player1, lang.player2, lang.player3, lang.player4]);
   };
 
-  const handleBeginGameButton = () => {
+  const handleBeginGameButton = async () => {
     if (numberOfPlayers === 0) {
       sendToast(lang.chooseNumberOfPlayers, 3000);
       return;
@@ -74,6 +81,13 @@ export default function Start() {
       setIsNumberOfPlayerChosen(true);
       return;
     }
+    const session = await startGame(playernames.slice(0, numberOfPlayers));
+    if (!session) {
+      sendToast(lang.serverProblem, 3000);
+      return;
+    }
+    setGameSessionId(session.gameId);
+    setGameToken(session.token);
     navigate("/game");
   };
 

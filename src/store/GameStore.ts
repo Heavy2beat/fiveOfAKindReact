@@ -32,6 +32,11 @@ interface GameStore {
 
   endScores: Map<string, number>;
   setEndScores: (newEndScores: Map<string, number>) => void;
+
+  gameSessionId: string;
+  setGameSessionId: (toSet: string) => void;
+  gameToken: string;
+  setGameToken: (toSet: string) => void;
 }
 
 export const useGameStore = create<GameStore>()((set) => ({
@@ -78,6 +83,11 @@ export const useGameStore = create<GameStore>()((set) => ({
   endScores: new Map<string, number>(),
   setEndScores: (newEndScores: Map<string, number>) =>
     set(() => ({ endScores: newEndScores })),
+  gameSessionId: "",
+  setGameSessionId: (toSet: string) =>
+    set(() => ({ gameSessionId: toSet })),
+  gameToken: "",
+  setGameToken: (toSet: string) => set(() => ({ gameToken: toSet })),
 }));
 
 export type Token = {
