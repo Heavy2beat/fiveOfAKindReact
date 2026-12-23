@@ -1,6 +1,6 @@
 export type Language = {
  
-  pointsToBeat: any;
+  pointsToBeat: string;
   greeting: string;
   roll: string;
   playerPlus: string;
@@ -82,4 +82,5 @@ export type Language = {
   clickHere: string;
   forReset: string;
   serverProblem: string;
+  alltimeNotYetDetermined: string;
 };

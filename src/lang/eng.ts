@@ -82,5 +82,6 @@ export const eng: Language = {
   clickHere: "Click here for ",
   forReset: " times to end game and go back to main menu",
   pointsToBeat: "Points to beat",
-  serverProblem: "Server problem! The game could not continue. Please try again!"
+  serverProblem: "Server problem! The game could not continue. Please try again!",
+  alltimeNotYetDetermined: "Alltime champion: determined from now on"
 };

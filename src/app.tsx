@@ -2,7 +2,7 @@ import { Outlet } from "react-router-dom";
 
 import Header from "./components/Header";
 import { ToastContainer } from "react-toastify";
-import { QueryClient, QueryClientProvider } from "react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 export function App() {
   const queryClient = new QueryClient();

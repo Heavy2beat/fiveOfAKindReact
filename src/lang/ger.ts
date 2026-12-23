@@ -83,5 +83,6 @@ export const ger: Language = {
   forReset: " mal, um die Runde zu beenden und ins Hauptmenü zurückzukehren.",
 
   pointsToBeat: "Punkte zu schlagen",
-  serverProblem: "Server-Problem! Das Spiel kann nicht fortgesetzt werden. Bitte versuchen Sie es später erneut!"
+  serverProblem: "Server-Problem! Das Spiel kann nicht fortgesetzt werden. Bitte versuchen Sie es später erneut!",
+  alltimeNotYetDetermined: "Alltime Champion: wird ab jetzt ermittelt"
 };

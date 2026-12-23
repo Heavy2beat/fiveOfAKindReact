@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getAllHighscores, Score, sendScore } from "../api/highscoreAPI";
 import "../styles/custom.css";
 
@@ -9,6 +9,25 @@ import { useEffect, useState } from "react";
 import HallOfFame from "../components/HallOfFame";
 import Footer from "../components/Footer";
 import { useHighscoreStore } from "../store/HighscoreStore";
+
+// module-level helper: only touches localStorage, no component state
+function handleTokenList(token: string) {
+  const tokenToAdd = {
+    token: token,
+    date: Date.now(),
+  };
+  const tokenListFromStorage = localStorage.getItem("tokenList");
+  let tokenListParsed = [];
+  if (tokenListFromStorage) {
+    tokenListParsed = JSON.parse(tokenListFromStorage);
+  }
+  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+  tokenListParsed = tokenListParsed.filter(
+    (t: { token: string; date: number }) => t.date >= sevenDaysAgo,
+  );
+  tokenListParsed.push(tokenToAdd);
+  localStorage.setItem("tokenList", JSON.stringify(tokenListParsed));
+}
 
 export default function Highscores() {
   const queryClient = useQueryClient();
@@ -97,24 +116,6 @@ export default function Highscores() {
     setLocalHighscores([]); // Setzt die lokale Liste zurück
   };
 
-  const handleTokenList = (token: string) => {
-    const tokenToAdd = {
-      token: token,
-      date: Date.now(),
-    };
-    const tokenListFromStorage = localStorage.getItem("tokenList");
-    let tokenListParsed = [];
-    if (tokenListFromStorage) {
-      tokenListParsed = JSON.parse(tokenListFromStorage);
-    }
-    const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-    tokenListParsed = tokenListParsed.filter(
-      (t: { token: string; date: number }) => t.date >= sevenDaysAgo,
-    );
-    tokenListParsed.push(tokenToAdd);
-    localStorage.setItem("tokenList", JSON.stringify(tokenListParsed));
-  };
-
   return (
     <>
       <div>
@@ -132,8 +133,14 @@ export default function Highscores() {
           <h3>👑 </h3>
           <h3 className="col-span-3 text-center">
             {" "}
-            Alltime Champion: {allTimeChampion?.name} {allTimeChampion?.points}{" "}
-            {lang.points}
+            {allTimeChampion ? (
+              <>
+                Alltime Champion: {allTimeChampion.name}{" "}
+                {allTimeChampion.points} {lang.points}
+              </>
+            ) : (
+              lang.alltimeNotYetDetermined
+            )}
           </h3>
           <h3> 👑</h3>
         </div>

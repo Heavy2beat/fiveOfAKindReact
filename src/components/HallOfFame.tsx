@@ -1,4 +1,4 @@
-import { useQuery } from "react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   getWeeklyWinners,
   getWinnerLink,
@@ -153,7 +153,7 @@ export default function HallOfFame() {
           </li>
           {restIsVisible
             ? query.data
-                ?.filter((score, _index) => score)
+                ?.filter((score) => score)
                 .map((score, index) => (
                   <li
                     key={score.name + score.points + score.date}

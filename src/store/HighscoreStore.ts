@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { Score } from "../api/highscoreAPI";
+import { ALLTIME_SINCE } from "../version";
 
 interface HighscoreState {
   // Weekly Winners / Hall of Fame
@@ -38,8 +39,18 @@ export const useHighscoreStore = create<HighscoreState>((set) => ({
   setWeeklyWinners: (winners, userTokens) => {
     if (!winners || winners.length === 0) return;
 
-    // 1. Alltime Champion (Höchste Punktzahl jemals in der HoF)
-    const allTime = [...winners].sort((a, b) => (b.points || 0) - (a.points || 0))[0];
+    // 1. Alltime Champion: forward-looking from v1.0 onwards only.
+    // Weekly winners before ALLTIME_SINCE stay in the Hall of Fame but
+    // do not count towards the all-time title.
+    const allTimeCandidates = winners.filter(
+      (w) => w.date && new Date(w.date).getTime() >= ALLTIME_SINCE.getTime(),
+    );
+    const allTime =
+      allTimeCandidates.length > 0
+        ? [...allTimeCandidates].sort(
+            (a, b) => (b.points || 0) - (a.points || 0),
+          )[0]
+        : null;
 
     // 2. Latest Weekly Winner (Der zeitlich letzte Eintrag)
     const latest = [...winners].sort((a, b) => {

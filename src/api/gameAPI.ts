@@ -6,14 +6,14 @@
 type GameApiResponse = {
   ok?: boolean;
   error?: string;
-  [key: string]: any;
+  [key: string]: unknown;
 };
 
 const gameBaseUrl = "https://highscore.fabdev.de";
 
 async function postGame<T extends GameApiResponse>(
   path: string,
-  body: any,
+  body: Record<string, unknown>,
 ): Promise<T | null> {
   try {
     const response = await fetch(gameBaseUrl + path, {

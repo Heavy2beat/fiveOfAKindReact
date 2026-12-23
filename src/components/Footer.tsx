@@ -79,7 +79,7 @@ export default function Footer() {
           </p>
         )}
         <div className="m-auto flex flex-col items-center justify-center text-center text-xs">
-          <Tooltip message={"v 0.9 added alltime Leader"} sendTip={true}>
+          <Tooltip message={"v 1.0: alltime Leader counted from now on"} sendTip={true}>
             <p className="w-[12ch] font-thin lg:w-full">
               created by Fabian Fischer
             </p>

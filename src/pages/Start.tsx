@@ -7,7 +7,8 @@ import { useNavigate } from "react-router-dom";
 
 import { getWeeklyWinners } from "../api/highscoreAPI";
 import { startGame } from "../api/gameAPI";
-import { useQuery } from "react-query";
+import { APP_VERSION } from "../version";
+import { useQuery } from "@tanstack/react-query";
 import { goldenDice, useDiceColorStore } from "../store/DiceColorStore";
 import Footer from "../components/Footer";
 import { useHighscoreStore } from "../store/HighscoreStore";
@@ -168,6 +169,9 @@ export default function Start() {
             {lang.highscores}
           </button>
         </div>
+        <p className="pb-2 text-center text-xs font-thin text-slate-500">
+          v {APP_VERSION}
+        </p>
       </div>
       <Footer></Footer>
     </div>
