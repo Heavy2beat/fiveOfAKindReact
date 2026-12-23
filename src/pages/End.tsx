@@ -3,7 +3,7 @@ import { useGameStore } from "../store/GameStore";
 import { useLanguageStore } from "../store/LanguageStore";
 import { gameIsFinished } from "../game/game";
 import { submitGame, resetGame } from "../api/gameAPI";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Score } from "../api/highscoreAPI";
 import { sendToast } from "../utils/utils";
 import { useDiceStore } from "../store/Dicestore";
@@ -42,14 +42,27 @@ export default function End() {
 
   const navigate = useNavigate();
 
-  const [isSend, setIsSend] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const autoSubmitStarted = useRef(false);
 
-  const saveHighScore = async (player: string, score: number) => {
-    if (!isSend) {
-      // ANTI-CHEAT: the server verifies that the game was REALLY played
-      // and recomputes the totals from its own boards. A spoofed client
-      // score is ignored.
-      const result = await submitGame(gameSessionId, gameToken, player, score);
+  // ANTI-CHEAT: the server verifies that the game was REALLY played and
+  // recomputes the totals from its own boards. A spoofed client score is
+  // ignored. Since v1.0 the submission happens automatically when the
+  // end screen appears - no manual save button anymore.
+  useEffect(() => {
+    if (autoSubmitStarted.current || !endScores) return;
+    autoSubmitStarted.current = true;
+
+    const winner = gameIsFinished(endScores)[0];
+    if (!winner) return;
+
+    (async () => {
+      const result = await submitGame(
+        gameSessionId,
+        gameToken,
+        winner[0],
+        winner[1],
+      );
       if (!result) {
         sendToast(lang.serverProblem, 3000);
         return;
@@ -62,27 +75,17 @@ export default function End() {
       };
 
       // Hinzufügen zur lokalen Liste
-      const updatedLocalList = [...localHighscores, tempScore];
-
-      // Manuelle Sortierung für die Anzeige, falls der Store das nicht macht
-      const sortedScoreList = updatedLocalList.sort(
+      const updatedLocalList = [...localHighscores, tempScore].sort(
         (a, b) => b.points - a.points,
       );
+      setLocalHighscores(updatedLocalList);
+      localStorage.setItem("highscoreList", JSON.stringify(updatedLocalList));
 
-      // An Store und LocalStorage übergeben
-      setLocalHighscores(sortedScoreList);
-      localStorage.setItem("highscoreList", JSON.stringify(sortedScoreList));
-
-      sendToast(lang.redirectToHighscores, 3000);
-      resetRound();
-
-      setTimeout(() => {
-        navigate("/highscores");
-      }, 2000);
-
-      setIsSend(true);
-    }
-  };
+      setSaved(true);
+      sendToast(lang.saved, 3000);
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endScores]);
 
   const prepareEndscores = () => {
     const endscoresSorted = gameIsFinished(endScores);
@@ -98,17 +101,8 @@ export default function End() {
         <div>
           {index + 1}. {`${player} => ${score} ${lang.points}`}
         </div>{" "}
-        {index === 0 ? (
-          !isSend ? (
-            <button
-              className="rounded bg-green-400 p-2 text-xs hover:bg-green-500"
-              onClick={() => saveHighScore(player, score)}
-            >
-              {lang.save}
-            </button>
-          ) : (
-            <p className="p-2 text-xs">{lang.saved}</p>
-          )
+        {index === 0 && saved ? (
+          <p className="p-2 text-xs">{lang.saved}</p>
         ) : null}
       </li>
     ));
@@ -157,10 +151,7 @@ export default function End() {
         <ol className="list-decimal p-2">{prepareEndscores()}</ol>
       </div>
       <div className="m-auto mb-2 w-5/6 bg-slate-300 p-2 text-center text-sm md:w-2/3">
-        <p>
-          {lang.endgameText}
-          <span className="bg-green-400"> {lang.save}</span>
-        </p>
+        <p>{lang.endgameText}</p>
       </div>
       <div className="flex flex-col justify-center gap-8">
         <button
