@@ -1,5 +1,5 @@
 import { sendToast } from "../../utils/utils";
-import { rollDice } from "../../api/gameAPI";
+import { rollDice, getGameState } from "../../api/gameAPI";
 import { Language } from "../../lang/lang";
 import { useDiceStore } from "../../store/Dicestore";
 import { useLanguageStore } from "../../store/LanguageStore";
@@ -55,8 +55,23 @@ export default function DiceMachine() {
       dice5keep,
     ]);
     if (!result) {
-      sendToast(lang.serverProblem, 3000);
-      setRoll(false);
+      // dropped connection? resync from the server instead of drifting:
+      // the server may already have processed this roll.
+      const state = await getGameState(gameSessionId, gameToken);
+      if (!state) {
+        sendToast(lang.serverProblem, 3000);
+        setRoll(false);
+        return;
+      }
+      if (state.dice) {
+        setDice1(state.dice[0]);
+        setDice2(state.dice[1]);
+        setDice3(state.dice[2]);
+        setDice4(state.dice[3]);
+        setDice5(state.dice[4]);
+      }
+      setNumberOfRound(Math.min(state.turnRolls, 3));
+      setTimeout(() => setRoll(false), 300);
       return;
     }
 

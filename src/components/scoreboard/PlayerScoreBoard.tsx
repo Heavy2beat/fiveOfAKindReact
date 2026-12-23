@@ -1,6 +1,6 @@
 import { useGameStore } from "../../store/GameStore";
 import { useLanguageStore } from "../../store/LanguageStore";
-import { scoreCategory } from "../../api/gameAPI";
+import { scoreCategory, getGameState } from "../../api/gameAPI";
 import { useDiceStore } from "../../store/Dicestore";
 import { sendToast } from "../../utils/utils";
 import { useNavigate } from "react-router-dom";
@@ -57,7 +57,28 @@ export default function PlayerScoreBoard(props: playerScoreBoardProps) {
     // its own dice and returns the new board and the next player.
     const result = await scoreCategory(gameSessionId, gameToken, choice);
     if (!result) {
-      sendToast(lang.serverProblem, 3000);
+      // dropped connection? resync the board/turn from the server before
+      // giving up - the move may already have been processed.
+      const state = await getGameState(gameSessionId, gameToken);
+      if (!state) {
+        sendToast(lang.serverProblem, 3000);
+        return;
+      }
+      const syncedBoard = new Map<string, number>();
+      for (const [key, value] of state.boards[props.player - 1] ?? []) {
+        syncedBoard.set(key, value);
+      }
+      props.setCurrentBoard(syncedBoard);
+      setPlayerOnTurn(state.playerOnTurn);
+      if (state.finished) {
+        if (state.endScores) {
+          setEndScores(new Map<string, number>(state.endScores));
+        }
+        navigate("/end");
+        return;
+      }
+      setNumberOfRound(0);
+      unkeepAllDices();
       return;
     }
 

@@ -118,6 +118,37 @@ export async function scoreCategory(
   };
 }
 
+export type GameState = {
+  dice: number[] | null;
+  turnRolls: number;
+  playerOnTurn: number;
+  boards: Array<[string, number]>[];
+  finished: boolean;
+  endScores: Array<[string, number]> | null;
+};
+
+// Resync after a dropped connection: the server is the source of truth.
+export async function getGameState(
+  gameId: string,
+  token: string,
+): Promise<GameState | null> {
+  try {
+    const params = new URLSearchParams({ gameId, token });
+    const response = await fetch(gameBaseUrl + "/game/state?" + params);
+    if (!response.ok) {
+      return null;
+    }
+    const data = await response.json();
+    if (!data || data.ok !== true) {
+      return null;
+    }
+    return data as GameState;
+  } catch (error) {
+    console.error("Error:", error);
+    return null;
+  }
+}
+
 export async function resetGame(
   gameId: string,
   token: string,

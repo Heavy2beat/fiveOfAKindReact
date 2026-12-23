@@ -52,12 +52,21 @@ export default function End() {
     if (!winner) return;
 
     (async () => {
-      const result = await submitGame(
-        gameSessionId,
-        gameToken,
-        winner[0],
-        winner[1],
-      );
+      // submit is idempotent on the server (same result on retry), so a
+      // dropped response can safely be retried without double-scoring.
+      type SubmitResult = NonNullable<Awaited<ReturnType<typeof submitGame>>>;
+      let result: SubmitResult | null = null;
+      for (let attempt = 0; attempt < 3 && !result; attempt++) {
+        if (attempt > 0) {
+          await new Promise((r) => setTimeout(r, 1500));
+        }
+        result = await submitGame(
+          gameSessionId,
+          gameToken,
+          winner[0],
+          winner[1],
+        );
+      }
       if (!result) {
         sendToast(lang.serverProblem, 3000);
         return;
