@@ -4,11 +4,9 @@ import { useLanguageStore } from "../store/LanguageStore";
 import { gameIsFinished } from "../game/game";
 import { submitGame, resetGame } from "../api/gameAPI";
 import { useEffect, useRef, useState } from "react";
-import { Score } from "../api/highscoreAPI";
 import { sendToast } from "../utils/utils";
 import { useDiceStore } from "../store/Dicestore";
 import Footer from "../components/Footer";
-import { useHighscoreStore } from "../store/HighscoreStore";
 
 export default function End() {
   const { lang } = useLanguageStore();
@@ -37,9 +35,6 @@ export default function End() {
     toggleDice5Keep,
   } = useDiceStore();
 
-  // --- NEU: Lokale Scores aus dem HighscoreStore ---
-  const { localHighscores, setLocalHighscores } = useHighscoreStore();
-
   const navigate = useNavigate();
 
   const [saved, setSaved] = useState(false);
@@ -67,20 +62,6 @@ export default function End() {
         sendToast(lang.serverProblem, 3000);
         return;
       }
-      const tempScore: Score = {
-        name: result.saved.name,
-        points: result.saved.points,
-        isSend: false,
-        date: new Date(result.saved.date),
-      };
-
-      // Hinzufügen zur lokalen Liste
-      const updatedLocalList = [...localHighscores, tempScore].sort(
-        (a, b) => b.points - a.points,
-      );
-      setLocalHighscores(updatedLocalList);
-      localStorage.setItem("highscoreList", JSON.stringify(updatedLocalList));
-
       setSaved(true);
       sendToast(lang.saved, 3000);
     })();

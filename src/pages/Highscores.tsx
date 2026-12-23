@@ -14,20 +14,8 @@ export default function Highscores() {
   const { lang } = useLanguageStore();
   const navigate = useNavigate();
 
-  const {
-    localHighscores,
-    setLocalHighscores, // Das war vorher im GameStore
-    currentHighscores,
-    setHighscores,
-    allTimeChampion,
-  } = useHighscoreStore();
-  // Lade lokale Scores beim Öffnen der Seite
-  useEffect(() => {
-    const storedLocalHighscores = localStorage.getItem("highscoreList");
-    if (storedLocalHighscores) {
-      setLocalHighscores(JSON.parse(storedLocalHighscores));
-    }
-  }, [setLocalHighscores]);
+  const { currentHighscores, setHighscores, allTimeChampion } =
+    useHighscoreStore();
 
   // --- ONLINE DATEN (React Query & HighscoreStore) ---
   const { data: onlineData } = useQuery({
@@ -47,11 +35,6 @@ export default function Highscores() {
   // über /game/submit gespeichert - der manuelle "online speichern"-Button
   // für lokale Ergebnisse entfällt.
   const [restIsVisible, setRestIsVisible] = useState(false);
-
-  const resetLocalHighscore = () => {
-    localStorage.removeItem("highscoreList");
-    setLocalHighscores([]); // Setzt die lokale Liste zurück
-  };
 
   return (
     <>
@@ -84,39 +67,7 @@ export default function Highscores() {
 
       </div>
 
-      <div className={`m-2 grid gap-2 md:m-auto md:w-4/5 md:grid-cols-3`}>
-        {/* --- LOKALE BESTENLISTE --- */}
-        <div className="flex max-h-full min-w-fit flex-col justify-start overflow-y-scroll text-center">
-          <div className="grid grid-cols-3 bg-green-300 text-xl">
-            <h2 className="col-start-2">{lang.locale}</h2>
-            <button
-              onClick={() => resetLocalHighscore()}
-              className="col-start-3 w-fit place-self-end rounded bg-red-400 px-4 text-start hover:bg-red-500"
-            >
-              <img src="/fiveOfAKindReact/trash.svg" alt="" />
-            </button>
-          </div>{" "}
-          <ol className="list-decimal bg-slate-300 p-2">
-            {localHighscores.map((score, index) => (
-              <li
-                key={score.name + score.points + index}
-                className={
-                  index % 2 == 0
-                    ? "grid grid-cols-3 justify-between bg-blue-300 p-1"
-                    : "grid grid-cols-3 justify-between bg-blue-400 p-1"
-                }
-              >
-                <p className="text-start font-bold">{index + 1}.</p>{" "}
-                <p className="text-start"> {score.name} </p>
-                <p className="font-bold">
-                  {" "}
-                  {score.points} {lang.points}{" "}
-                </p>
-              </li>
-            ))}
-          </ol>
-        </div>
-
+      <div className={`m-2 grid gap-2 md:m-auto md:w-4/5 md:grid-cols-2`}>
         {/* --- ONLINE WOCHEN-BESTENLISTE --- */}
         <div className="flex max-h-full min-w-fit flex-col justify-start overflow-y-scroll text-center">
           <h2 className="bg-green-300 text-xl">{lang.weeklyHighscore}</h2>

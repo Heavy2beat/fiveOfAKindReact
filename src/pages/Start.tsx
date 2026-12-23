@@ -35,8 +35,7 @@ export default function Start() {
   });
 
   // 2. Den Store anzapfen
-  const { setWeeklyWinners, isUserChampion, setHighscores } =
-    useHighscoreStore();
+  const { setWeeklyWinners, isUserChampion } = useHighscoreStore();
 
   // 3. Den Store füttern (ersetzt das manuelle Sortieren und Suchen)
   useEffect(() => {
@@ -60,13 +59,6 @@ export default function Start() {
       setIsChampion(true);
     }
   }, [isUserChampion, setDiceLink]);
-
-  useEffect(() => {
-    const storedHighScores = localStorage.getItem("highscoreList");
-    if (storedHighScores) {
-      setHighscores(JSON.parse(storedHighScores));
-    }
-  }, [setHighscores]);
 
   const handleNumberOfPlayer = (numberToSet: number) => {
     setNumberOfPlayers(numberToSet);

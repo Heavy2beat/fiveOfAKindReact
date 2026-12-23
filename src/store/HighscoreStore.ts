@@ -14,15 +14,9 @@ interface HighscoreState {
   currentHighscores: Score[];
   currentOnlineLeader: Score | null;
 
-  //Lokale Liste
-  localHighscores: Score[];
-  
-
   // Actions online Liste
   setWeeklyWinners: (winners: Score[], userTokens: string[]) => void;
   setHighscores: (scores: Score[]) => void;
-  // Lokale Action ---
-  setLocalHighscores: (scores: Score[]) => void;
 }
 
 export const useHighscoreStore = create<HighscoreState>((set) => ({
@@ -31,7 +25,6 @@ export const useHighscoreStore = create<HighscoreState>((set) => ({
   latestWeeklyWinner: null,
   isUserChampion: false,
   currentHighscores: [],
-  localHighscores: [],
   currentOnlineLeader: null,
   
 
@@ -81,6 +74,4 @@ setHighscores: (scores) => {
       currentOnlineLeader: sorted.length > 0 ? sorted[0] : null
     });
   },
-  // Setzt die lokalen Scores
-  setLocalHighscores: (scores) => set({ localHighscores: scores }),
 }));
