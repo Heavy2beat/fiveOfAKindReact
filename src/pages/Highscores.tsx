@@ -1,5 +1,5 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { getAllHighscores, Score, sendScore } from "../api/highscoreAPI";
+import { useQuery } from "@tanstack/react-query";
+import { getAllHighscores } from "../api/highscoreAPI";
 import "../styles/custom.css";
 
 import { useNavigate } from "react-router-dom";
@@ -10,27 +10,7 @@ import HallOfFame from "../components/HallOfFame";
 import Footer from "../components/Footer";
 import { useHighscoreStore } from "../store/HighscoreStore";
 
-// module-level helper: only touches localStorage, no component state
-function handleTokenList(token: string) {
-  const tokenToAdd = {
-    token: token,
-    date: Date.now(),
-  };
-  const tokenListFromStorage = localStorage.getItem("tokenList");
-  let tokenListParsed = [];
-  if (tokenListFromStorage) {
-    tokenListParsed = JSON.parse(tokenListFromStorage);
-  }
-  const sevenDaysAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
-  tokenListParsed = tokenListParsed.filter(
-    (t: { token: string; date: number }) => t.date >= sevenDaysAgo,
-  );
-  tokenListParsed.push(tokenToAdd);
-  localStorage.setItem("tokenList", JSON.stringify(tokenListParsed));
-}
-
 export default function Highscores() {
-  const queryClient = useQueryClient();
   const { lang } = useLanguageStore();
   const navigate = useNavigate();
 
@@ -62,54 +42,11 @@ export default function Highscores() {
     }
   }, [onlineData, setHighscores]);
 
-  const mutation = useMutation({
-    mutationFn: sendScore,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["highscores"] });
-    },
-  });
-
   // --- STATUS & LOGIK ---
-  const [isSend, setIsSend] = useState(false);
+  // Scores werden seit v1.0 serverseitig validiert direkt nach dem Spiel
+  // über /game/submit gespeichert - der manuelle "online speichern"-Button
+  // für lokale Ergebnisse entfällt.
   const [restIsVisible, setRestIsVisible] = useState(false);
-
-  const sendToOnlineHighScore = (
-    player: string,
-    score: number,
-    index: number,
-  ) => {
-    // Check auf LOKALE Liste
-    if (localHighscores[index].isSend === true) {
-      setIsSend(true);
-      return;
-    }
-
-    if (!isSend) {
-      const token = crypto.randomUUID();
-      const scoreToSend: Score = {
-        name: player,
-        points: score,
-        isSend: true,
-        token: token,
-      };
-
-      handleTokenList(token);
-      mutation.mutate(scoreToSend);
-
-      // Update in der LOKALEN Liste
-      const updatedHighScoreList = localHighscores.map((s, idx) =>
-        idx === index ? { ...s, isSend: true } : s,
-      );
-
-      setLocalHighscores(updatedHighScoreList);
-      localStorage.setItem(
-        "highscoreList",
-        JSON.stringify(updatedHighScoreList),
-      );
-
-      setIsSend(true);
-    }
-  };
 
   const resetLocalHighscore = () => {
     localStorage.removeItem("highscoreList");
@@ -145,16 +82,6 @@ export default function Highscores() {
           <h3> 👑</h3>
         </div>
 
-        <div className="m-auto mb-2 w-5/6 bg-slate-300 p-2 text-center text-sm md:w-4/5">
-          {localHighscores.length !== 0 ? (
-            <p>
-              {lang.highscoreText1}
-              <span className="bg-green-400">{lang.save} online</span>{" "}
-              {lang.highscoreText2}
-              <span className="font-light">{lang.oneTime}</span>
-            </p>
-          ) : null}
-        </div>
       </div>
 
       <div className={`m-2 grid gap-2 md:m-auto md:w-4/5 md:grid-cols-3`}>
@@ -175,8 +102,8 @@ export default function Highscores() {
                 key={score.name + score.points + index}
                 className={
                   index % 2 == 0
-                    ? "grid grid-cols-4 justify-between bg-blue-300 p-1"
-                    : "grid grid-cols-4 justify-between bg-blue-400 p-1"
+                    ? "grid grid-cols-3 justify-between bg-blue-300 p-1"
+                    : "grid grid-cols-3 justify-between bg-blue-400 p-1"
                 }
               >
                 <p className="text-start font-bold">{index + 1}.</p>{" "}
@@ -184,27 +111,6 @@ export default function Highscores() {
                 <p className="font-bold">
                   {" "}
                   {score.points} {lang.points}{" "}
-                </p>
-                <p>
-                  {" "}
-                  {index === 0 ? (
-                    !isSend && localHighscores[index].isSend !== true ? (
-                      <button
-                        className="w-fit bg-green-400 p-2 text-xs hover:bg-green-500"
-                        onClick={() => {
-                          sendToOnlineHighScore(
-                            score.name,
-                            score.points,
-                            index,
-                          );
-                        }}
-                      >
-                        {lang.save} online
-                      </button>
-                    ) : (
-                      <span className="p-2 text-xs">{lang.saved}</span>
-                    )
-                  ) : null}
                 </p>
               </li>
             ))}
