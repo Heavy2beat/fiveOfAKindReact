@@ -137,7 +137,18 @@ export default function ScoreBoard() {
     setPlayerBoards(() => getPlayerBoards());
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [playerOnTurn, numberOfPlayers, reset]);
+    // Die Boards selbst müssen in den Deps stehen: nach einem Punktzug
+    // ändert sich bei 1 Spieler weder playerOnTurn noch numberOfPlayers,
+    // sonst bliebe die gespeicherte Board-JSX mit den alten Werten stehen.
+  }, [
+    playerOnTurn,
+    numberOfPlayers,
+    reset,
+    scoreBoardPlayer1,
+    scoreBoardPlayer2,
+    scoreBoardPlayer3,
+    scoreBoardPlayer4,
+  ]);
 
   const pointsToBecomeLeader = () => {
     return (
