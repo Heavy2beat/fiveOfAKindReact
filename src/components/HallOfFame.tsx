@@ -5,10 +5,11 @@ import {
   sendWinnerLink,
 } from "../api/highscoreAPI";
 import { useLanguageStore } from "../store/LanguageStore";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import Tooltip from "./Tooltip";
 import "../styles/custom.css";
 import { useGameStore } from "../store/GameStore";
+import { ALLTIME_SINCE } from "../version";
 
 export default function HallOfFame() {
   const query = useQuery({
@@ -37,6 +38,17 @@ export default function HallOfFame() {
     return dateB - dateA;
   });
   const hofLeader = hofSorted ? hofSorted[0] : null;
+
+  // Alltime-Champion zählt erst ab dem Anti-Cheat-Release (v1.0) - gleiche
+  // Regel wie HighscoreStore.setWeeklyWinners. Die Liste ist absteigend nach
+  // Datum sortiert, der erste Eintrag VOR ALLTIME_SINCE markiert die Grenze.
+  const championEntries = (query.data ?? [])
+    .filter((score) => score)
+    .map((score) => ({
+      score,
+      counts: score.date != null && new Date(score.date).getTime() >= ALLTIME_SINCE.getTime(),
+    }));
+  const alltimeBoundaryIndex = championEntries.findIndex((entry) => !entry.counts);
 
   const found = currentTokenList.find(
     (element: { token: string; date: Date }) =>
@@ -152,15 +164,23 @@ export default function HallOfFame() {
             )}
           </li>
           {restIsVisible
-            ? query.data
-                ?.filter((score) => score)
-                .map((score, index) => (
+            ? championEntries.map(({ score, counts }, index) => (
+                <Fragment key={score.name + score.points + score.date}>
+                  {index === alltimeBoundaryIndex && (
+                    <li className="border-y-2 border-dashed border-amber-500 bg-yellow-300 p-1 text-center text-sm font-bold text-amber-900">
+                      🏆 {lang.alltimeStartMarker}
+                    </li>
+                  )}
                   <li
-                    key={score.name + score.points + score.date}
+                    title={counts ? undefined : lang.alltimeBeforeNote}
                     className={
-                      index % 2 == 0
-                        ? "grid grid-cols-3 justify-between bg-yellow-200 p-2"
-                        : "grid grid-cols-3 justify-between bg-yellow-100 p-2"
+                      counts
+                        ? index % 2 == 0
+                          ? "grid grid-cols-3 justify-between bg-yellow-200 p-2"
+                          : "grid grid-cols-3 justify-between bg-yellow-100 p-2"
+                        : index % 2 == 0
+                          ? "grid grid-cols-3 justify-between bg-gray-200 p-2 text-gray-400"
+                          : "grid grid-cols-3 justify-between bg-gray-100 p-2 text-gray-400"
                     }
                   >
                     {" "}
@@ -176,7 +196,8 @@ export default function HallOfFame() {
                       </div>
                     </div>{" "}
                   </li>
-                ))
+                </Fragment>
+              ))
             : null}
         </ol>
       </div>

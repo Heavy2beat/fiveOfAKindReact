@@ -83,4 +83,6 @@ export type Language = {
   forReset: string;
   serverProblem: string;
   alltimeNotYetDetermined: string;
+  alltimeStartMarker: string;
+  alltimeBeforeNote: string;
 };

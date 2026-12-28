@@ -84,5 +84,7 @@ export const ger: Language = {
 
   pointsToBeat: "Punkte zu schlagen",
   serverProblem: "Server-Problem! Das Spiel kann nicht fortgesetzt werden. Bitte versuchen Sie es später erneut!",
-  alltimeNotYetDetermined: "Alltime Champion: wird ab jetzt ermittelt"
+  alltimeNotYetDetermined: "Alltime Champion: wird ab jetzt ermittelt",
+  alltimeStartMarker: "Hier beginnt die Zählung für den Alltime-Champion",
+  alltimeBeforeNote: "Vor dem Anti-Cheat-Release gewonnen – zählt nicht für den Alltime-Champion"
 };

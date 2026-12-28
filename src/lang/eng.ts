@@ -83,5 +83,7 @@ export const eng: Language = {
   forReset: " times to end game and go back to main menu",
   pointsToBeat: "Points to beat",
   serverProblem: "Server problem! The game could not continue. Please try again!",
-  alltimeNotYetDetermined: "Alltime champion: determined from now on"
+  alltimeNotYetDetermined: "Alltime champion: determined from now on",
+  alltimeStartMarker: "Alltime champion counting starts here",
+  alltimeBeforeNote: "Won before the anti-cheat release – does not count for the alltime champion"
 };
