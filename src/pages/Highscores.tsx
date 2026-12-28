@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAllHighscores } from "../api/highscoreAPI";
+import { getAllHighscores, getWeeklyWinners } from "../api/highscoreAPI";
 import "../styles/custom.css";
 
 import { useNavigate } from "react-router-dom";
@@ -8,13 +8,14 @@ import { useEffect, useState } from "react";
 
 import HallOfFame from "../components/HallOfFame";
 import Footer from "../components/Footer";
+import { useGameStore } from "../store/GameStore";
 import { useHighscoreStore } from "../store/HighscoreStore";
 
 export default function Highscores() {
   const { lang } = useLanguageStore();
   const navigate = useNavigate();
 
-  const { currentHighscores, setHighscores, allTimeChampion } =
+  const { currentHighscores, setHighscores, allTimeChampion, setWeeklyWinners } =
     useHighscoreStore();
 
   // --- ONLINE DATEN (React Query & HighscoreStore) ---
@@ -29,6 +30,31 @@ export default function Highscores() {
       setHighscores(onlineData);
     }
   }, [onlineData, setHighscores]);
+
+  // Die Bestenliste soll eigenständig funktionieren: auch bei direktem Aufruf
+  // (Lesezeichen/Refresh auf #/highscores) den Alltime-Champion anzeigen.
+  // Gleicher Query-Key wie Start.tsx / HallOfFame.tsx (geteilter React-Query-Cache).
+  const { data: winnersData } = useQuery({
+    queryKey: ["hallOfFame"],
+    queryFn: getWeeklyWinners,
+  });
+  const { currentTokenList, setCurrentTokenList } = useGameStore();
+
+  useEffect(() => {
+    if (winnersData) {
+      const myTokens = currentTokenList.map((t) => t.token);
+      setWeeklyWinners(winnersData, myTokens);
+    }
+  }, [winnersData, currentTokenList, setWeeklyWinners]);
+
+  // Tokens aus dem localStorage laden, damit isUserChampion auch bei
+  // direktem Aufruf dieser Seite stimmt (wie in Start.tsx)
+  useEffect(() => {
+    const currentList = localStorage.getItem("tokenList");
+    if (currentList) {
+      setCurrentTokenList(JSON.parse(currentList));
+    }
+  }, [setCurrentTokenList]);
 
   // --- STATUS & LOGIK ---
   // Scores werden seit v1.0 serverseitig validiert direkt nach dem Spiel
